@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
   # Enable sound.
   # services.pulseaudio.enable = true;
@@ -9,7 +10,7 @@
       support32Bit = true;
     };
     pulse.enable = true;
-    jack.enable = true;
+    # jack.enable = true;
 
     wireplumber.extraConfig = {
       "10-bluetooth"."monitor.bluez.properties" = {
@@ -20,6 +21,11 @@
       };
     };
   };
+
+  # Use the `pw-jack` wrapper from `pipewire.jack` where necessary instead.
+  environment.systemPackages = [
+    pkgs.pipewire.jack
+  ];
 
   security.rtkit.enable = true;
 }
