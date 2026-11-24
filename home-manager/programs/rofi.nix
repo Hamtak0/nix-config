@@ -39,7 +39,7 @@ in
         width = mkLiteral "960px";
         location = mkLiteral "center";
         anchor = mkLiteral "north";
-        y-offset = mkLiteral "-140px";
+        # y-offset = mkLiteral "-140px";
 
         background-color = mkLiteral "@bg";
         border = mkLiteral "1px";
