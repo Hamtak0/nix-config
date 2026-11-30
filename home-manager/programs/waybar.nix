@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
   programs.waybar = {
     enable = true;
@@ -30,6 +31,7 @@
           "memory"
           "battery"
           "custom/language"
+          "custom/caffeine"
         ];
 
         "hyprland/workspaces" = {
@@ -144,6 +146,49 @@
           on-click = "fcitx5-remote -t";
           tooltip = false;
         };
+
+        "custom/caffeine" =
+          let
+            sig = 8;
+            notify = "${pkgs.libnotify}/bin/notify-send -u low -h string:x-canonical-private-synchronous:caffeine";
+            prelude = ''
+              f="/run/user/$(id -u)/waybar-caffeine.pid"
+              p=$(cat "$f" 2>/dev/null)
+              is_active() {
+                [ -n "$p" ] && kill -0 "$p" 2>/dev/null && grep -qa systemd-inhibit "/proc/$p/cmdline" 2>/dev/null
+              }
+            '';
+          in
+          {
+            format = "{}";
+            interval = 5;
+            exec = ''
+              ${prelude}
+              if is_active; then
+                printf '%s\n' '{"text":"󰅶 ON","tooltip":"Caffeine: ON\nClick to disable","class":"active"}'
+              else
+                printf '%s\n' '{"text":"󰾪 OFF","tooltip":"Caffeine: OFF\nClick to enable","class":"inactive"}'
+              fi
+            '';
+            on-click = ''
+              ${prelude}
+              if is_active; then
+                kill "$p" 2>/dev/null
+                rm -f "$f"
+                ${notify} 'Caffeine: OFF' 'hypridle and auto-sleep restored.' 2>/dev/null || true
+              else
+                systemd-inhibit --what=idle:sleep --who=waybar-caffeine --why='Waybar Caffeine' sleep infinity </dev/null >/dev/null 2>&1 &
+                echo $! > "$f"
+                ${notify} 'Caffeine: ON' 'Blocking hypridle and system sleep.' 2>/dev/null || true
+              fi
+
+              sleep 0.05
+              pkill -RTMIN+${toString sig} -x '.waybar-wrapped|waybar' 2>/dev/null || true
+            '';
+            return-type = "json";
+            signal = sig;
+            tooltip = true;
+          };
       };
     };
 
@@ -269,6 +314,31 @@
         border-radius: 8px;
         padding: 2px 7px;
         margin-left: 4px;
+      }
+
+      #custom-caffeine {
+        min-width: 42px;
+        padding: 2px 7px;
+        margin-left: 4px;
+        border-radius: 8px;
+        transition: all 0.25s ease-in-out;
+      }
+
+      #custom-caffeine.inactive {
+        color: @kareha_sakura;
+        background: rgba(254, 223, 225, 0.05);
+        border: 1px solid rgba(254, 223, 225, 0.12);
+      }
+
+      #custom-caffeine.inactive:hover {
+        background: rgba(254, 223, 225, 0.15);
+        color: @usuzakura;
+      }
+
+      #custom-caffeine.active {
+        background: @nadeshiko;
+        color: @ink_dark;
+        border: 1px solid @nadeshiko;
       }
     '';
   };
