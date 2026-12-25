@@ -6,6 +6,7 @@
     ./dolphin.nix
     ./ffmpeg.nix
     ./freerdp.nix
+    ./heroic.nix
     ./imagemagick.nix
     ./libreoffice.nix
     ./nixd.nix
